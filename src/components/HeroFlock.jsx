@@ -3,10 +3,6 @@ import HeroBackground from "./HeroBackground";
 import HeroMorph from "./HeroMorph";
 import s from "./HeroFlock.module.css";
 
-const CARDS = [
-  { cls: "cardA", title: "Agentic AI", text: "Assistants and workflow automation" },
-  { cls: "cardB", title: "Cloud & DevOps", text: "Reliable delivery pipelines" },
-];
 const STRIP = [
   {
     title: "AI Solutions",
@@ -63,12 +59,6 @@ export default function HeroFlock() {
           <div className={s.morphWrap}>
             <HeroMorph />
           </div>
-          {CARDS.map((k) => (
-            <div key={k.cls} className={`${s.card} ${s[k.cls]}`} aria-hidden="true">
-              <b>{k.title}</b>
-              <span>{k.text}</span>
-            </div>
-          ))}
         </div>
 
         <nav className={s.strip} aria-label="Capabilities">

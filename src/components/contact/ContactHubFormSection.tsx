@@ -16,7 +16,7 @@ import {
   contactTopics,
   type ContactTopic,
 } from '../../data/contactTopics'
-import { contactHubPath, slugFromTopicQuery } from '../../utils/contactPaths'
+import { slugFromTopicQuery } from '../../utils/contactPaths'
 import { Container } from '../ui'
 import '../../styles/contact-hub-form.css'
 
@@ -200,6 +200,37 @@ export function ContactHubFormSection({
         break
       }
     }
+  }
+
+  function resetForm() {
+    const querySlug = slugFromTopicQuery(queryTopic) ?? ''
+    setSubmitted(false)
+    setSubmitError(null)
+    setSubmittedAttempt(false)
+    setBlur({})
+    setHoneypot('')
+    setValues({
+      firstName: '',
+      lastName: '',
+      email: '',
+      company: '',
+      phone: '',
+      topicSlug: querySlug,
+      message: '',
+      service: resolveInitialService(serviceFromQuery),
+      roleArea: '',
+      location: '',
+      linkedinUrl: '',
+      marketingOptIn: false,
+      privacyAgreed: false,
+    })
+    window.requestAnimationFrame(() => {
+      const root = document.getElementById('contact-form')
+      const first = root?.querySelector<HTMLElement>(
+        'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      )
+      first?.focus({ preventScroll: true })
+    })
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -644,7 +675,11 @@ export function ContactHubFormSection({
   if (submitted && topic) {
     const success = (
       <div id="contact-form" className="contact-hub-form__shell scroll-mt-nav">
-        <SuccessState topic={topic} careers={isCareers} />
+        <SuccessState
+          topic={topic}
+          careers={isCareers}
+          onSubmitAnother={resetForm}
+        />
       </div>
     )
     if (hero) {
@@ -769,9 +804,11 @@ function CheckRow({
 function SuccessState({
   topic,
   careers,
+  onSubmitAnother,
 }: {
   topic: ContactTopic
   careers: boolean
+  onSubmitAnother: () => void
 }) {
   return (
     <div role="status" aria-live="polite">
@@ -794,12 +831,13 @@ function SuccessState({
           ? 'We received your careers enquiry. Our team will review your details and reach out if there is a suitable match.'
           : `We received your ${topic.title.toLowerCase()} request. A Zeldapro representative will follow up using the details you provided.`}
       </p>
-      <Link
-        to={contactHubPath()}
-        className="mt-8 inline-flex text-sm font-semibold text-[#2F4FE0] underline underline-offset-4"
+      <button
+        type="button"
+        onClick={onSubmitAnother}
+        className="mt-8 inline-flex cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-[#2F4FE0] underline underline-offset-4 hover:text-[#243fc9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F4FE0]"
       >
         {careers ? 'Submit another application' : 'Submit another request'}
-      </Link>
+      </button>
     </div>
   )
 }

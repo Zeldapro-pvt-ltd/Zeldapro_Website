@@ -16,16 +16,16 @@ export function PageTransition({ children }: PageTransitionProps) {
     return <div key={pathname}>{children}</div>
   }
 
-  const { enterY, exitY, duration } = transitionConfig.route
+  const { duration } = transitionConfig.route
 
   return (
     <AnimatePresence mode="wait">
       <motion.div
         key={pathname}
         className="page-transition-shell"
-        initial={{ opacity: 0, y: enterY }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: exitY }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         transition={{ duration, ease: easeOutPremium }}
         onAnimationComplete={(definition) => {
           if (

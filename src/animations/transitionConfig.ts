@@ -5,8 +5,6 @@ export const transitionConfig = {
     minShowMs: 600,
   },
   route: {
-    enterY: 14,
-    exitY: -10,
-    duration: 0.38,
+    duration: 0.25,
   },
 } as const

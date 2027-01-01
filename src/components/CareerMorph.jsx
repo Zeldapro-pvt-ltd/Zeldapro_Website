@@ -1,7 +1,7 @@
 // Careers page: seed, sprout, young tree, full tree, forest. Red, blue and white only.
 import { useEffect, useRef } from "react";
 
-const HOLD = 2.2, MORPH = 1.6, COUNT = 7000, GROUND = 0.92, TAU = Math.PI * 2;
+const HOLD = 0, MORPH = 0.95, COUNT = 7000, GROUND = 0.92, TAU = Math.PI * 2;
 const COLOURS = ["#f4f7ff", "#9dbbff", "#4f7dff", "#ff4d6a", "#ff9aa8"];
 const R = () => Math.random() * 2 - 1;
 const pick = (list) => list[(Math.random() * list.length) | 0];
@@ -66,7 +66,7 @@ function points(parts) {
   return out.slice(0, COUNT).sort((a, b) => b[1] - a[1]);
 }
 
-/** @param {{ hold?: number; morph?: number }} props — seconds per shape hold and morph duration */
+/** @param {{ hold?: number; morph?: number }} props — hold=0 keeps morphing continuously (no pause on each stage) */
 export default function CareerMorph({ hold = HOLD, morph = MORPH } = {}) {
   const ref = useRef(null);
 
@@ -82,9 +82,14 @@ export default function CareerMorph({ hold = HOLD, morph = MORPH } = {}) {
     const draw = (now) => {
       time += Math.min((now - last) / 1000 || 0, 0.05);
       last = now;
-      const step = hold + morph;
+      const step = Math.max(0.35, hold + morph);
       const k = still ? 3 : Math.floor(time / step) % shapes.length;
-      const morphT = still ? 0 : Math.max(0, ((time % step) - hold) / morph);
+      const phase = (time % step) - hold;
+      const morphT = still
+        ? 0
+        : hold <= 0
+          ? (time % step) / step
+          : Math.min(1, Math.max(0, phase / morph));
       const A = shapes[k], B = shapes[(k + 1) % shapes.length];
       const size = Math.min(w / 3.6, h / 2.7);
       const turn = Math.sin(time * 0.5) * 0.35, cos = Math.cos(turn), sin = Math.sin(turn);
@@ -92,7 +97,9 @@ export default function CareerMorph({ hold = HOLD, morph = MORPH } = {}) {
 
       for (let i = 0; i < COUNT; i++) {
         const [sx, sy, lag] = seed[i], a = A[i], b = B[i];
-        const m = Math.min(1, Math.max(0, (morphT - (i / COUNT) * 0.3 - lag * 0.12) / 0.58));
+        const stagger = hold <= 0 ? 0.14 : 0.3;
+        const spread = hold <= 0 ? 0.78 : 0.58;
+        const m = Math.min(1, Math.max(0, (morphT - (i / COUNT) * stagger - lag * 0.08) / spread));
         const e = m * m * (3 - 2 * m), burst = Math.sin(e * Math.PI);
         const x = a[0] + (b[0] - a[0]) * e + burst * sx * 0.16 + Math.sin(time * 1.4 + a[1] * 3) * 0.012 * (GROUND - a[1]);
         const y = a[1] + (b[1] - a[1]) * e + burst * sy * 0.12;

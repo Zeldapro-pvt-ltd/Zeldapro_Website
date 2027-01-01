@@ -9,7 +9,7 @@ export const termsPolicyMeta = {
 } as const
 
 export const termsContact = {
-  email: 'support@zeldapro.com',
+  email: 'careers@zeldapro.com',
   phone: '7738572321',
   phoneE164: '+917738572321',
 } as const

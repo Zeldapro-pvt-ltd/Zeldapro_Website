@@ -4,7 +4,6 @@ import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'rea
 import { Link } from 'react-router-dom'
 import { careerRoleAreas } from '../../data/careersForm'
 import type { ContactTopic } from '../../data/contactTopics'
-import { contactHubPath, contactTopicPath } from '../../utils/contactPaths'
 import {
   contactFieldClass,
   contactFieldInvalidClass,
@@ -198,6 +197,30 @@ export function CareersContactForm({
     await submitPayload()
   }
 
+  function resetForm() {
+    setSubmitted(false)
+    setSubmitError(null)
+    setTouched(false)
+    setBlurred({})
+    setHoneypot('')
+    setValues({
+      name: '',
+      email: '',
+      phone: '',
+      linkedinUrl: '',
+      roleArea: '',
+      location: '',
+      message: '',
+      privacyAgreed: false,
+    })
+    window.requestAnimationFrame(() => {
+      const first = formRef.current?.querySelector<HTMLElement>(
+        'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      )
+      first?.focus({ preventScroll: true })
+    })
+  }
+
   if (submitted) {
     return (
       <div
@@ -212,13 +235,14 @@ export function CareersContactForm({
           We received your careers enquiry. Our team will review your details and
           reach out if there is a suitable match.
         </p>
-        <Link
-          to={hub ? contactHubPath() : contactTopicPath(topic.slug)}
-          className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-electric-600 underline decoration-electric-500/40 underline-offset-4 hover:text-electric-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
+        <button
+          type="button"
+          onClick={resetForm}
+          className="mt-8 inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-sm font-semibold text-electric-600 underline decoration-electric-500/40 underline-offset-4 hover:text-electric-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-600"
         >
           Submit another application
           <ArrowRight size={16} aria-hidden />
-        </Link>
+        </button>
       </div>
     )
   }

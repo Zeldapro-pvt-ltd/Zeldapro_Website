@@ -44,6 +44,8 @@ export interface EmotionWheelProps extends HTMLAttributes<HTMLDivElement> {
   entranceBloom?: boolean
   /** When false with entranceBloom, petals stay closed until the section is in view */
   entranceActive?: boolean
+  /** When false, hide numeric values on petals and in the center readout */
+  showSegmentValues?: boolean
   onSegmentSelect?: (segment: EmotionSegment | null) => void
   onSegmentHover?: (segment: EmotionSegment | null) => void
 }
@@ -250,6 +252,7 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
   showCenterReadout = true,
   entranceBloom = false,
   entranceActive = true,
+  showSegmentValues = true,
   onSegmentSelect,
   onSegmentHover,
   style,
@@ -621,7 +624,7 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
             const labelLen = segment.label.length
             const labelFontSize =
               labelLen > 14 ? 8.75 : labelLen > 11 ? 9.75 : labelLen > 9 ? 10.25 : 11
-            const labelYOffset = 12
+            const labelYOffset = showSegmentValues ? 12 : 0
             const bloomDelay =
               entranceBloom && useMotion ? index * 0.16 + 0.35 : index * 0.025
             const entranceOpen = !entranceBloom || entranceActive
@@ -643,7 +646,11 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
                 tabIndex={0}
                 role="button"
                 aria-pressed={selectedId === segment.id}
-                aria-label={`${segment.label}: ${segment.value}`}
+                aria-label={
+                  showSegmentValues
+                    ? `${segment.label}: ${segment.value}`
+                    : segment.label
+                }
                 className={clsx(
                   'group cursor-pointer focus:outline-none focus-visible:ring-2',
                   BRAND_RED.focusRing
@@ -681,7 +688,11 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
                 }}
                 style={{ transformOrigin: `${CENTER}px ${CENTER}px` }}
               >
-                <title>{`${segment.label}: ${segment.value}`}</title>
+                <title>
+                  {showSegmentValues
+                    ? `${segment.label}: ${segment.value}`
+                    : segment.label}
+                </title>
 
                 <motion.g
                   initial={false}
@@ -818,25 +829,27 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
                   }}
                   style={{ pointerEvents: 'none' }}
                 >
-                  <text
-                    x="0"
-                    y="-2"
-                    textAnchor="middle"
-                    fill={BRAND_RED.labelPrimary}
-                    stroke={BRAND_RED.labelStroke}
-                    strokeWidth={0.45}
-                    paintOrder="stroke fill"
-                    className="tabular-nums"
-                    style={{
-                      fontFamily:
-                        'var(--font-body, Geist), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                      fontSize: '15px',
-                      fontWeight: isFocused ? 600 : 500,
-                      lineHeight: 1,
-                    }}
-                  >
-                    {segment.value}
-                  </text>
+                  {showSegmentValues ? (
+                    <text
+                      x="0"
+                      y="-2"
+                      textAnchor="middle"
+                      fill={BRAND_RED.labelPrimary}
+                      stroke={BRAND_RED.labelStroke}
+                      strokeWidth={0.45}
+                      paintOrder="stroke fill"
+                      className="tabular-nums"
+                      style={{
+                        fontFamily:
+                          'var(--font-body, Geist), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                        fontSize: '15px',
+                        fontWeight: isFocused ? 600 : 500,
+                        lineHeight: 1,
+                      }}
+                    >
+                      {segment.value}
+                    </text>
+                  ) : null}
                   <text
                     x="0"
                     y={labelYOffset}
@@ -888,8 +901,8 @@ export const EmotionWheel: FC<EmotionWheelProps> = ({
                 boxShadow: BRAND_RED.centerShadow,
               }}
             >
-              <span className="text-[11px] font-medium tabular-nums leading-none">
-                {focusedSegment.value}
+              <span className="max-w-[4.25rem] text-center text-[9px] font-semibold leading-tight tracking-wide uppercase">
+                {showSegmentValues ? focusedSegment.value : focusedSegment.label}
               </span>
             </div>
           </motion.div>

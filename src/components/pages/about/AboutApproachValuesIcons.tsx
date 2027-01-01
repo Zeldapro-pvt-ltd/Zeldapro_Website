@@ -16,7 +16,7 @@ const APPROACH_NODES = [
   {
     cx: 20,
     cy: 108,
-    label: 'DIS',
+    label: 'Dis',
     labelX: 35,
     labelY: 122,
     labelAnchor: 'middle' as const,
@@ -24,7 +24,7 @@ const APPROACH_NODES = [
   {
     cx: 50,
     cy: 88,
-    label: 'DES',
+    label: 'Des',
     labelX: 65,
     labelY: 102,
     labelAnchor: 'middle' as const,
@@ -32,7 +32,7 @@ const APPROACH_NODES = [
   {
     cx: 80,
     cy: 68,
-    label: 'ENG',
+    label: 'Eng',
     labelX: 88,
     labelY: 82,
     labelAnchor: 'start' as const,
@@ -40,7 +40,7 @@ const APPROACH_NODES = [
   {
     cx: 110,
     cy: 48,
-    label: 'INT',
+    label: 'Int',
     labelX: 118,
     labelY: 62,
     labelAnchor: 'start' as const,
@@ -48,7 +48,7 @@ const APPROACH_NODES = [
   {
     cx: 140,
     cy: 28,
-    label: 'EVO',
+    label: 'Evo',
     labelX: 155,
     labelY: 42,
     labelAnchor: 'middle' as const,
