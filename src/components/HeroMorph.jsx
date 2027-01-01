@@ -93,7 +93,10 @@ export default function HeroMorph() {
       const k = still ? 0 : Math.floor(time / step) % shapes.length;
       const morph = still ? 0 : Math.max(0, ((time % step) - HOLD) / MORPH);
       const A = shapes[k], B = shapes[(k + 1) % shapes.length];
-      const size = Math.min(w * 0.36, h * 0.42);
+      const mobile = window.matchMedia("(width < 768px)").matches;
+      const size = mobile
+        ? Math.min(w * 0.28, h * 0.3, Math.min(w, h) / 2 / 1.55)
+        : Math.min(w * 0.36, h * 0.42);
       buckets.forEach((b) => (b.length = 0));
 
       for (let i = 0; i < COUNT; i++) {
@@ -135,5 +138,5 @@ export default function HeroMorph() {
     return () => { cancelAnimationFrame(frame); resize.disconnect(); watch.disconnect(); };
   }, []);
 
-  return <canvas ref={ref} aria-hidden="true" style={{ display: "block", width: "100%", height: "100%", minHeight: 420 }} />;
+  return <canvas ref={ref} aria-hidden="true" style={{ display: "block", width: "100%", height: "100%", minHeight: "var(--hero-morph-min-h, 420px)" }} />;
 }

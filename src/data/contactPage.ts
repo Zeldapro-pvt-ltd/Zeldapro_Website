@@ -9,4 +9,8 @@ export const contactCompanyBox = {
   phoneHref: `tel:${termsContact.phoneE164}`,
   address:
     '1st Floor, 1B-102 or 1B, Parinee Crescenzo, G Block, BKC, Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra, India',
+  addressLines: [
+    '1st Floor, 1B-102 or 1B, Parinee Crescenzo, G Block, BKC,',
+    'Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra, India',
+  ],
 } as const

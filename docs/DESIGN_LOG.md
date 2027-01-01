@@ -1,3 +1,15 @@
+## 2027-01-01 — Home hero mobile morph stage
+
+- Below 768px only: particle morph gets a 340px stage under the hero CTAs; capability strip sits after that stage. Shape scaled to stay fully visible at 360–430px; floating cards stay in the stage corners. Tablet/desktop (768px+) unchanged.
+
+## 2027-01-01 — Contact company card address on two lines
+
+- `/contact` company card widens on large screens so the address sits on two lines: `1st Floor, 1B-102 or 1B, Parinee Crescenzo, G Block, BKC,` / `Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra, India`. Form card unchanged.
+
+## 2027-01-01 — Contact hero company card glass restyle
+
+- `/contact` left “Company contact” box: frosted glass (`rgba(255,255,255,0.18)` + navy tint for contrast, `blur(14px)`, 1px white/45% border, form-card radius, no heavy shadow). Visible heading removed; `aria-label` kept. Email / Phone / Address rows with Lucide icons in 40px white-ring circles, white labels at 85%, semi-bold email/phone, hairline dividers after the icons.
+
 ## 2026-12-30 — Homepage final art-direction pass
 
 - What we do: wider text column, balanced heading measure, tighter grid; orb scale tweak. Partner model: navy/red CTA + tab icons; journey stage timer with white/navy active cards; outcomes navy–red strokes; subdued hills on shift/CTA.
