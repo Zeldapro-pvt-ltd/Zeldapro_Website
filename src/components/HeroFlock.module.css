@@ -73,6 +73,34 @@
   .strip { grid-template-columns: 1fr; }
   .strip a + a { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.22); }
 }
+@media (width < 768px) {
+  .hero { min-height: 0; }
+  .heroContent {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 32px 5vw 28px;
+    min-height: 0;
+  }
+  .vis {
+    height: 340px;
+    margin: 0;
+    overflow: hidden;
+  }
+  .morphWrap { --hero-morph-min-h: 0px; }
+  .morphWrap canvas { min-height: 0 !important; }
+  .card { width: min(40vw, 148px); }
+  .cardA { top: 8px; right: 4px; left: auto; bottom: auto; }
+  .cardB { top: auto; right: auto; bottom: 8px; left: 4px; }
+  .strip {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .primary, .secondary, .strip a { transition: none; }
   .card { animation: none; }
