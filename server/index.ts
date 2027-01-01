@@ -15,7 +15,7 @@ if (!mailConfig) {
 }
 
 const app = express()
-app.use(express.json({ limit: '32kb' }))
+app.use(express.json({ limit: '5mb' }))
 app.use(
   cors({
     origin: corsOrigin.split(',').map((o) => o.trim()),

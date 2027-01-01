@@ -69,6 +69,7 @@ function buildPlainText(data: ContactSubmission): string {
     isCareers && data.linkedinUrl
       ? `Profile / résumé link: ${data.linkedinUrl}`
       : null,
+    data.attachment ? `Attached file: ${data.attachment.filename}` : null,
     !isCareers
       ? `Marketing opt-in: ${data.marketingOptIn ? 'Yes' : 'No'}`
       : null,
@@ -103,6 +104,9 @@ function buildHtml(data: ContactSubmission): string {
   }
   if (isCareers && data.linkedinUrl) {
     rows.push(['Profile / résumé link', data.linkedinUrl])
+  }
+  if (data.attachment) {
+    rows.push(['Attached file', data.attachment.filename])
   }
   if (!isCareers) {
     rows.push(['Marketing opt-in', data.marketingOptIn ? 'Yes' : 'No'])
@@ -150,5 +154,14 @@ export async function sendContactEmail(
     subject,
     text: buildPlainText(data),
     html: buildHtml(data),
+    attachments: data.attachment
+      ? [
+          {
+            filename: data.attachment.filename,
+            content: Buffer.from(data.attachment.contentBase64, 'base64'),
+            contentType: data.attachment.contentType,
+          },
+        ]
+      : undefined,
   })
 }

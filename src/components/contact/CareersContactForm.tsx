@@ -1,6 +1,6 @@
 import clsx from 'clsx'
-import { ArrowRight, Loader2 } from 'lucide-react'
-import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ArrowRight, FileText, Loader2, Upload, X } from 'lucide-react'
+import { type ChangeEvent, type FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { careerRoleAreas } from '../../data/careersForm'
 import type { ContactTopic } from '../../data/contactTopics'
@@ -15,6 +15,39 @@ import {
 } from './contactFormShared'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MAX_RESUME_BYTES = 3 * 1024 * 1024
+const ALLOWED_RESUME_EXTS = /\.(pdf|docx?)$/i
+const ALLOWED_RESUME_TYPES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+])
+
+type ResumeFileData = {
+  filename: string
+  contentType: string
+  contentBase64: string
+  size: number
+}
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : ''
+      const commaIdx = result.indexOf(',')
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result)
+    }
+    reader.onerror = () => reject(new Error('Could not read file'))
+    reader.readAsDataURL(file)
+  })
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
 
 function isValidPhone(value: string): boolean {
   const digits = value.replace(/\D/g, '')
@@ -75,6 +108,9 @@ export function CareersContactForm({
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [honeypot, setHoneypot] = useState('')
+  const [resumeFile, setResumeFile] = useState<ResumeFileData | null>(null)
+  const [resumeError, setResumeError] = useState<string | null>(null)
+  const resumeInputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
@@ -130,6 +166,47 @@ export function CareersContactForm({
     setBlurred((prev) => ({ ...prev, [key]: true }))
   }
 
+  async function handleResumeChange(e: ChangeEvent<HTMLInputElement>) {
+    setResumeError(null)
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const validType =
+      ALLOWED_RESUME_TYPES.has(file.type) || ALLOWED_RESUME_EXTS.test(file.name)
+    if (!validType) {
+      setResumeFile(null)
+      setResumeError('Upload a PDF, DOC, or DOCX file.')
+      if (resumeInputRef.current) resumeInputRef.current.value = ''
+      return
+    }
+
+    if (file.size > MAX_RESUME_BYTES) {
+      setResumeFile(null)
+      setResumeError('Resume file size must be 3 MB or less.')
+      if (resumeInputRef.current) resumeInputRef.current.value = ''
+      return
+    }
+
+    try {
+      const contentBase64 = await readFileAsBase64(file)
+      setResumeFile({
+        filename: file.name,
+        contentType: file.type || 'application/octet-stream',
+        contentBase64,
+        size: file.size,
+      })
+    } catch {
+      setResumeFile(null)
+      setResumeError('Could not read the selected file. Please try another.')
+    }
+  }
+
+  function clearResume() {
+    setResumeFile(null)
+    setResumeError(null)
+    if (resumeInputRef.current) resumeInputRef.current.value = ''
+  }
+
   async function submitPayload() {
     setSubmitError(null)
 
@@ -138,7 +215,7 @@ export function CareersContactForm({
       return
     }
 
-    if (hasErrors) return
+    if (hasErrors || resumeError) return
 
     const endpoint = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
     if (!endpoint?.trim()) {
@@ -168,6 +245,13 @@ export function CareersContactForm({
       marketingOptIn: false,
       privacyAgreed: values.privacyAgreed,
       sourcePath: window.location.pathname,
+      attachment: resumeFile
+        ? {
+            filename: resumeFile.filename,
+            contentType: resumeFile.contentType,
+            contentBase64: resumeFile.contentBase64,
+          }
+        : undefined,
     }
 
     setSubmitting(true)
@@ -180,11 +264,18 @@ export function CareersContactForm({
         },
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error('Request failed')
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          error?: string
+        } | null
+        throw new Error(body?.error || 'Request failed')
+      }
       setSubmitted(true)
-    } catch {
+    } catch (err) {
       setSubmitError(
-        'Something went wrong while sending your application. Please try again.',
+        err instanceof Error && err.message !== 'Request failed'
+          ? err.message
+          : 'Something went wrong while sending your application. Please try again.',
       )
     } finally {
       setSubmitting(false)
@@ -444,6 +535,89 @@ export function CareersContactForm({
             <p className="mt-2 text-xs text-ink-subtle">
               Share a link to your profile or a résumé stored in the cloud (optional but
               recommended).
+            </p>
+          ) : null}
+        </div>
+
+        <div className={clsx(hub && 'contact-hub-form__span-2', !hub && 'mt-5')}>
+          <label
+            htmlFor={`${formId}-resume`}
+            className={clsx(
+              'block text-xs font-medium tracking-wide uppercase',
+              hub ? 'text-on-dark/80' : 'text-ink-subtle',
+            )}
+          >
+            Upload résumé (PDF, DOC, DOCX — max 3 MB)
+          </label>
+          <div className="mt-2">
+            <input
+              ref={resumeInputRef}
+              id={`${formId}-resume`}
+              name="resume"
+              type="file"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={handleResumeChange}
+              className="sr-only"
+            />
+            {resumeFile ? (
+              <div
+                className={clsx(
+                  'flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm',
+                  hub
+                    ? 'border-white/20 bg-white/5 text-on-dark'
+                    : 'border-line bg-surface-0 text-brand-950',
+                )}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <FileText size={18} className="shrink-0 text-electric-500" aria-hidden />
+                  <span className="truncate font-medium">{resumeFile.filename}</span>
+                  <span
+                    className={clsx(
+                      'shrink-0 text-xs',
+                      hub ? 'text-on-dark/65' : 'text-ink-subtle',
+                    )}
+                  >
+                    ({formatFileSize(resumeFile.size)})
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearResume}
+                  className={clsx(
+                    'inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors',
+                    hub
+                      ? 'text-on-dark/80 hover:bg-white/10 hover:text-on-dark'
+                      : 'text-ink-muted hover:bg-black/5 hover:text-brand-950',
+                  )}
+                  aria-label="Remove uploaded résumé"
+                >
+                  <X size={14} aria-hidden />
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <label
+                htmlFor={`${formId}-resume`}
+                className={clsx(
+                  'flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed px-4 py-4 text-sm font-medium transition-colors',
+                  hub
+                    ? 'border-white/25 bg-white/5 text-on-dark/90 hover:border-white/45 hover:bg-white/10'
+                    : 'border-line bg-surface-0 text-brand-950 hover:border-electric-500/60 hover:bg-electric-500/5',
+                )}
+              >
+                <Upload size={17} aria-hidden />
+                <span>Choose résumé file</span>
+              </label>
+            )}
+          </div>
+          {resumeError ? (
+            <p
+              className={clsx(
+                hub ? 'contact-hub-error' : 'mt-2 text-xs text-red-700',
+              )}
+              role="alert"
+            >
+              {resumeError}
             </p>
           ) : null}
         </div>
