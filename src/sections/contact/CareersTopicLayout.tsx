@@ -48,7 +48,7 @@ export function CareersTopicLayout({ topic }: CareersTopicLayoutProps) {
                   <div
                     className={panel.card}
                     role="img"
-                    aria-label="Ribbon symbolizing your story joining the Zeldapro team"
+                    aria-label="Decorative ribbon animation"
                   >
                     <HeroBackground />
                     <div className={panel.stage}>
@@ -56,8 +56,6 @@ export function CareersTopicLayout({ topic }: CareersTopicLayoutProps) {
                         <RibbonLoop />
                       </div>
                     </div>
-                    <span className={`${panel.label} ${panel.left}`}>YOUR STORY</span>
-                    <span className={`${panel.label} ${panel.right}`}>THE ZELDAPRO TEAM</span>
                     <span className={`${panel.label} ${panel.mid}`}>ONE STORY. ONE TEAM.</span>
                   </div>
                 </div>

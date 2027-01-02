@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { MainLayout } from './layouts/MainLayout'
 import AboutPage from './pages/AboutPage'
@@ -18,8 +17,7 @@ import ServicesIndexPage from './pages/ServicesIndexPage'
 import SolutionDetailPage from './pages/SolutionDetailPage'
 import SolutionsIndexPage from './pages/SolutionsIndexPage'
 import TermsPage from './pages/TermsPage'
-
-const HomeNewPage = lazy(() => import('./pages/HomeNewPage'))
+import HomeNewPage from './pages/HomeNewPage'
 
 function App() {
   return (
@@ -27,22 +25,8 @@ function App() {
       <Routes>
         <Route path="/design" element={<DesignPage />} />
         <Route element={<MainLayout />}>
-          <Route
-            path="/"
-            element={
-              <Suspense fallback={null}>
-                <HomeNewPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/home-new"
-            element={
-              <Suspense fallback={null}>
-                <HomeNewPage />
-              </Suspense>
-            }
-          />
+          <Route path="/" element={<HomeNewPage />} />
+          <Route path="/home-new" element={<HomeNewPage />} />
           <Route path="/home-old" element={<Navigate to="/" replace />} />
           <Route path="/home-hero-turbine" element={<Navigate to="/" replace />} />
           <Route path="/home_new" element={<Navigate to="/" replace />} />

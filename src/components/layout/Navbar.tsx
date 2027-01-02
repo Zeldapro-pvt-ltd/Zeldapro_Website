@@ -60,7 +60,7 @@ export function Navbar() {
 
   useEffect(() => {
     setMobileOpen(false)
-  }, [location.pathname])
+  }, [location.pathname, location.search, location.key])
 
   useEffect(() => {
     if (!mobileOpen) return

@@ -1,32 +1,65 @@
 import clsx from 'clsx'
+import { type MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   ScrollRevealGroup,
   ScrollRevealItem,
 } from '../../animations/ScrollReveal'
-import carevieLogo from '../../assets/logo/carevie-logo-dark.png'
 import {
   footerBottomTagline,
-  footerCarevie,
   footerConnectLinks,
   footerDiscoverLinks,
   footerExploreLinks,
   footerIntro,
 } from '../../data/footer'
 import { Container } from '../ui'
+import { scrollToTop } from '../../animations/scrollControl'
 import { HomeLogoLink } from './HomeLogoLink'
 import { Logo } from './Logo'
 
 const DISPLAY_YEAR = 2026
 
+function parseFooterTo(to: string) {
+  const url = new URL(to, 'http://local.invalid')
+  return {
+    pathname: url.pathname,
+    search: url.search,
+    hash: url.hash,
+  }
+}
+
+function handleFooterLinkClick(
+  event: MouseEvent<HTMLAnchorElement>,
+  to: string,
+  pathname: string,
+  search: string,
+) {
+  const target = parseFooterTo(to)
+  const sameRoute =
+    target.pathname === pathname && target.search === search
+
+  if (sameRoute && !target.hash) {
+    event.preventDefault()
+    scrollToTop({ immediate: false })
+    return
+  }
+  if (sameRoute && target.hash) {
+    return
+  }
+}
+
 function FooterLinkColumn({
   title,
   links,
   activePath,
+  pathname,
+  search,
 }: {
   title: string
   links: ReadonlyArray<{ to: string; label: string }>
   activePath: string
+  pathname: string
+  search: string
 }) {
   return (
     <div>
@@ -37,6 +70,9 @@ function FooterLinkColumn({
             <Link
               to={link.to}
               className={clsx(activePath === link.to && 'site-footer__link--active')}
+              onClick={(event) =>
+                handleFooterLinkClick(event, link.to, pathname, search)
+              }
             >
               {link.label}
             </Link>
@@ -48,7 +84,7 @@ function FooterLinkColumn({
 }
 
 export function Footer() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
 
   return (
     <footer className="site-footer print:hidden">
@@ -62,34 +98,34 @@ export function Footer() {
           </ScrollRevealItem>
 
           <ScrollRevealItem className="site-footer__link-columns">
-            <FooterLinkColumn title="Explore" links={footerExploreLinks} activePath={pathname} />
-            <FooterLinkColumn title="Discover" links={footerDiscoverLinks} activePath={pathname} />
+            <FooterLinkColumn
+              title="Explore"
+              links={footerExploreLinks}
+              activePath={pathname}
+              pathname={pathname}
+              search={search}
+            />
+            <FooterLinkColumn
+              title="Discover"
+              links={footerDiscoverLinks}
+              activePath={pathname}
+              pathname={pathname}
+              search={search}
+            />
             <div className="site-footer__connect site-footer__connect--wide">
-              <FooterLinkColumn title="Connect" links={footerConnectLinks} activePath={pathname} />
+              <FooterLinkColumn
+                title="Connect"
+                links={footerConnectLinks}
+                activePath={pathname}
+                pathname={pathname}
+                search={search}
+              />
             </div>
           </ScrollRevealItem>
         </ScrollRevealGroup>
 
         <ScrollRevealGroup className="site-footer__bottom">
           <ScrollRevealItem as="span">© {DISPLAY_YEAR} Zeldapro. All rights reserved.</ScrollRevealItem>
-          <ScrollRevealItem>
-            <a
-              className="site-footer__carevie"
-              href={footerCarevie.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={footerCarevie.label}
-            >
-              <img
-                src={carevieLogo}
-                alt="Carevie"
-                width={88}
-                height={22}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
-          </ScrollRevealItem>
           <ScrollRevealItem as="span">{footerBottomTagline}</ScrollRevealItem>
         </ScrollRevealGroup>
       </Container>

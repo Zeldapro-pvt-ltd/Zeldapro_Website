@@ -518,3 +518,10 @@
 
 - `/contact/careers` apply card: `HeroBackground` (same animated canvas as home `HeroFlock`) behind `RibbonLoop`; fallback `#101a38` on panel shell.
 
+## 2026-01-01 — Home hero, capability wheel, footer
+
+- `HeroFlock`: removed floating “Agentic AI” / “Cloud & DevOps” cards; morph + capability strip unchanged on mobile.
+- `OnePartnerOrbit` / `EmotionWheel`: petals show labels only (no counts); hub center white with navy “ONE” and brand maroon `#a8172f` “PARTNER”.
+- Site footer: removed Carevie pill from bottom bar.
+- Route changes: `scrollToTop` resets `html`/`body`; footer links + mobile nav scroll to top on navigation.
+

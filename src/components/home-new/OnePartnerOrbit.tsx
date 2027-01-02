@@ -126,6 +126,7 @@ export function OnePartnerOrbit() {
           activeId={pinnedId}
           entranceBloom
           entranceActive={bloomActive}
+          showSegmentValues={false}
           showCenterReadout={!showHub}
           onSegmentHover={(segment) => setHoveredId(segment?.id ?? null)}
           onSegmentSelect={(segment) => setPinnedId(segment?.id ?? null)}
@@ -151,10 +152,8 @@ export function OnePartnerOrbit() {
             >
               <span className="opo-hub-ripple" />
               <div className="opo-hub opo-hub--wheel">
-                <span className="opo-hub__text">
-                  <span className="opo-hub__line">ONE</span>
-                  <span className="opo-hub__line">PARTNER</span>
-                </span>
+                <span className="opo-hub__oval" aria-hidden />
+                <span className="opo-hub__text">ONEPARTNER</span>
               </div>
             </motion.div>
           </div>
