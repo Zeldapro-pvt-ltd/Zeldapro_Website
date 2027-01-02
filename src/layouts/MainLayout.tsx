@@ -24,7 +24,10 @@ export function MainLayout() {
       <Navbar />
       <main
         id="main-content"
-        className={clsx('flex-1', !homeStickyHero && 'overflow-x-clip')}
+        className={clsx(
+          'flex min-h-[calc(100svh-var(--nav-h))] flex-1 flex-col',
+          !homeStickyHero && 'overflow-x-clip',
+        )}
         tabIndex={-1}
       >
         <PageTransition>
